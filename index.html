@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>的士智能埋數系統(全港排名版)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #f7f9fa;
+            margin: 0;
+            padding: 15px;
+            color: #333;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+        h2 {
+            text-align: center;
+            color: #d9534f;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            background-color: #f0f0f0;
+            padding: 6px 10px;
+            font-weight: bold;
+            border-left: 5px solid #d9534f;
+            margin: 20px 0 10px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .form-group {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        label {
+            font-weight: 500;
+            flex: 1;
+            padding-right: 10px;
+        }
+        .input-container {
+            position: relative;
+            width: 60%;
+        }
+        .input-container::before {
+            content: "$";
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+        input[type="text"], input[type="number"], input[type="date"] {
+            width: 100%;
+            padding: 10px 10px 10px 25px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        input[type="date"] {
+            padding-left: 10px;
+        }
+        .main-total {
+            background-color: #fff9e6;
+            border: 1px solid #f0ad4e;
+        }
+        .result-box {
+            background-color: #eef7ee;
+            border: 2px solid #5cb85c;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+        .result-item.indent {
+            padding-left: 20px;
+            color: #555;
+            font-size: 14px;
+        }
+        .result-item.highlight {
+            color: #337ab7;
+            font-weight: bold;
+            font-size: 16px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+        }
+        .result-item.total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #5cb85c;
+            border-top: 1px dashed #5cb85c;
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+        /* 🏆 排名榜新增樣式 */
+        .performance-box {
+            background-color: #e8f4fd;
+            border: 1px solid #bce8f1;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: #245269;
+            font-size: 15px;
+        }
+        .hint {
+            font-size: 11px;
+            color: #777;
+            margin-top: 2px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚖 的士智能埋數系統</h2>
+    
+    <div class="form-group">
+        <label for="date">日期：</label>
+        <input type="date" id="date" style="width: 60%;">
+    </div>
+
+    <div class="section-title" style="border-left-color: #f0ad4e;">📊 車上實體錶頭</div>
+    <div class="form-group">
+        <label for="meter_total" style="color: #d68000; font-weight: bold;">錶頭總營業額：</label>
+        <div class="input-container">
+            <input type="number" id="meter_total" class="main-total" value="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <div class="section-title">📱 Uber 項目輸入 (直接填總覽實收，如 87.4+56)</div>
+    
+    <div class="form-group">
+        <label for="uber_fixed_show">Uber 預訂價錢單：<br><span class="hint">實收加總: $<span id="u-fixed-sum">0</span></span></label>
+        <div class="input-container">
+            <input type="text" id="uber_fixed_show" value="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="uber_meter_show">Uber 咪錶正價單：<br><span class="hint">實收加總: $<span id="u-meter-sum">0</span></span></label>
+        <div class="input-container">
+            <input type="text" id="uber_meter_show" value="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="uber_85_show">Uber 85折單：<br><span class="hint">實收加總: $<span id="u-85-sum">0</span></span></label>
+        <div class="input-container">
+            <input type="text" id="uber_85_show" value="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <div class="section-title">📱 其他平台、貼士與隧道費</div>
+    <div class="form-group">
+        <label for="dash">Dash 咪錶金額：<br><span class="hint">加總: $<span id="dash-sum">0</span></span></label>
+        <div class="input-container">
+            <input type="text" id="dash" value="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="fly_normal">飛的 (正價)：<br><span class="hint">加總: $<span id="fly-normal-sum">0</span></span></label>
+        <div class="input-container">
+            <input type="text" id="fly_normal" value="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="tips">額外貼士 (Tips)：<br><span class="hint">加總: $<span id="tips-sum">0</span></span></label>
+        <div class="input-container">
+            <input type="text" id="tips" value="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="tunnel_inc">收客隧道費：<br><span class="hint">加總: $<span id="tunnel-inc-sum">0</span></span></label>
+        <div class="input-container">
+            <input type="text" id="tunnel_inc" value="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <div class="section-title">⛽ 每日開支</div>
+    <div class="form-group">
+        <label for="rent">車租：</label>
+        <div class="input-container">
+            <input type="number" id="rent" value="0" oninput="calculate()">
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="fuel">加氣 / 充電：</label>
+        <div class="input-container">
+            <input type="number" id="fuel" value="0" oninput="calculate()">
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="tunnel_exp">支出隧道費：<br><span class="hint">(如 HKeToll / 自付)</span></label>
+        <div class="input-container">
+            <input type="text" id="tunnel_exp" value="0" oninput="calculate()">
+        </div>
+    </div>
+    <div class="form-group">
+        <label for="misc">其他雜費：</label>
+        <div class="input-container">
+            <input type="number" id="misc" value="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <div class="section-title" style="background-color: #eef7ee; border-left-color: #5cb85c;">📋 今日收工總結</div>
+    <div class="result-box">
+        <div class="result-item">
+            <span>錶頭數目：</span>
+            <span>$<span id="out-meter">0.0</span></span>
+        </div>
+        <div class="result-item highlight">
+            <span>街客：</span>
+            <span>$<span id="out-street">0.0</span></span>
+        </div>
+        
+        <div class="result-item" style="font-weight: bold; color: #111;">
+            <span>Uber實收：</span>
+            <span>$<span id="out-uber-total">0.0</span></span>
+        </div>
+        <div class="result-item indent">
+            <span>└ Uber預訂價錢：</span>
+            <span>$<span id="out-u-fixed">0.0</span></span>
+        </div>
+        <div class="result-item indent">
+            <span>└ Uber咪錶正價（已扣除5%手續費）：</span>
+            <span>$<span id="out-u-meter">0.0</span></span>
+        </div>
+        <div class="result-item indent">
+            <span>└ Uber85（已扣除5%手續費）：</span>
+            <span>$<span id="out-u-85">0.0</span></span>
+        </div>
+
+        <div class="result-item">
+            <span>Dash：</span>
+            <span>$<span id="out-dash">0.0</span></span>
+        </div>
+        <div class="result-item">
+            <span>飛的正價：</span>
+            <span>$<span id="out-fly-normal">0.0</span></span>
+        </div>
+        <div class="result-item">
+            <span>隧道費 (淨收支)：</span>
+            <span>$<span id="out-tunnel">0.0</span></span>
+        </div>
+        <div class="result-item">
+            <span>貼士：</span>
+            <span>$<span id="out-tips">0.0</span></span>
+        </div>
+        
+        <hr style="border: 0; border-top: 1px solid #ccc; margin: 10px 0;">
+        
+        <div class="result-item" style="font-weight: bold; color: #337ab7;">
+            <span>實際總收入：</span>
+            <span>$<span id="out-revenue-total">0.0</span></span>
+        </div>
+        <div class="result-item" style="color: #a94442;">
+            <span>純開支：</span>
+            <span>$<span id="out-expense-total">0.0</span></span>
+        </div>
+        <div class="result-item total">
+            <span>今日純利：</span>
+            <span>$<span id="out-net-profit">0.0</span></span>
+        </div>
+
+        <div id="performance-report" class="performance-box">
+            輸入數據後查看今日排名 📈
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('date').valueAsDate = new Date();
+
+    function parseEval(str) {
+        if (!str) return 0;
+        const cleanStr = str.replace(/[^0-9.+\-]/g, '');
+        try {
+            return Function(`"use strict"; return (${cleanStr || 0})`)() || 0;
+        } catch (e) {
+            return 0; 
+        }
+    }
+
+    function calculate() {
+        const meterTotal = parseFloat(document.getElementById('meter_total').value) || 0;
+        
+        const uFixed = parseEval(document.getElementById('uber_fixed_show').value);
+        const uMeter = parseEval(document.getElementById('uber_meter_show').value);
+        const u85 = parseEval(document.getElementById('uber_85_show').value);
+        
+        const dash = parseEval(document.getElementById('dash').value);
+        const flyNormal = parseEval(document.getElementById('fly_normal').value);
+        const tips = parseEval(document.getElementById('tips').value);
+        const tunnelInc = parseEval(document.getElementById('tunnel_inc').value);
+        
+        const rent = parseFloat(document.getElementById('rent').value) || 0;
+        const fuel = parseFloat(document.getElementById('fuel').value) || 0;
+        const tunnelExp = parseEval(document.getElementById('tunnel_exp').value);
+        const misc = parseFloat(document.getElementById('misc').value) || 0;
+
+        document.getElementById('u-fixed-sum').innerText = uFixed.toFixed(1);
+        document.getElementById('u-meter-sum').innerText = uMeter.toFixed(1);
+        document.getElementById('u-85-sum').innerText = u85.toFixed(1);
+        document.getElementById('dash-sum').innerText = dash.toFixed(1);
+        document.getElementById('fly-normal-sum').innerText = flyNormal.toFixed(1);
+        document.getElementById('tips-sum').innerText = tips.toFixed(1);
+        document.getElementById('tunnel-inc-sum').innerText = tunnelInc.toFixed(1);
+
+        // 1. 【後台計算街客還原專用】
+        const A = uMeter / 0.95;                    
+        const B = (u85 / 0.95) / 0.85;              
+
+        // 街客收入 = 總錶頭 - A - B - 其他扣錶項目(Dash)
+        const streetNet = meterTotal - A - B - dash;
+
+        // 2. 統計 Uber 實收總數
+        const uberTotalRevenue = uFixed + uMeter + u85;
+
+        // 3. 隧道費淨收支
+        const tunnelNet = tunnelInc - tunnelExp;
+
+        // 4. 實際總收入 = 街客 + uber實收 + dash + 飛的 + 隧道收費(客) + 貼士
+        const totalRevenue = streetNet + uberTotalRevenue + dash + flyNormal + tunnelInc + tips;
+        
+        // 純開支
+        const totalExpense = rent + fuel + tunnelExp + misc;
+        
+        // 今日純利 = 實際總收入 - 純開支
+        const netProfit = totalRevenue - totalExpense;
+
+        // 輸出顯示
+        document.getElementById('out-meter').innerText = meterTotal.toFixed(1);
+        document.getElementById('out-street').innerText = streetNet.toFixed(1);
+        
+        document.getElementById('out-uber-total').innerText = uberTotalRevenue.toFixed(1);
+        document.getElementById('out-u-fixed').innerText = uFixed.toFixed(1);
+        document.getElementById('out-u-meter').innerText = uMeter.toFixed(1);
+        document.getElementById('out-u-85').innerText = u85.toFixed(1);
+        
+        document.getElementById('out-dash').innerText = dash.toFixed(1);
+        document.getElementById('out-fly-normal').innerText = flyNormal.toFixed(1);
+        document.getElementById('out-tunnel').innerText = (tunnelNet >= 0 ? "+" : "") + tunnelNet.toFixed(1);
+        document.getElementById('out-tips').innerText = tips.toFixed(1);
+        
+        document.getElementById('out-revenue-total').innerText = totalRevenue.toFixed(1);
+        document.getElementById('out-expense-total').innerText = totalExpense.toFixed(1);
+        document.getElementById('out-net-profit').innerText = netProfit.toFixed(1);
+        
+        // 利潤字體顏色控制
+        const profitSpan = document.getElementById('out-net-profit').parentElement;
+        if (netProfit < 0) {
+            profitSpan.style.color = '#d9534f';
+        } else {
+            profitSpan.style.color = '#5cb85c';
+        }
+
+        // 🏆【排名榜計算邏輯】
+        const rankBox = document.getElementById('performance-report');
+        if (meterTotal === 0 && totalRevenue === 0) {
+            rankBox.innerHTML = "輸入數據後查看今日排名 📈";
+            rankBox.style.backgroundColor = "#e8f4fd";
+            rankBox.style.color = "#245269";
+            return;
+        }
+
+        let percent = 0;
+        let comment = "";
+        
+        if (netProfit >= 1400) {
+            // 神級司機 (1400 蚊以上為前 5%)
+            percent = 95 + Math.min(4, (netProfit - 1400) / 150); 
+            comment = `👑 神級表現！你今日超越咗全港 ${percent.toFixed(0)}% 司機！直頭係行內天花板，財源滾滾！`;
+            rankBox.style.backgroundColor = "#fff3cd"; // 金黃色
+            rankBox.style.color = "#856404";
+            rankBox.style.borderColor = "#ffeeba";
+        } else if (netProfit >= 1000) {
+            // 頂級司機 (1000-1400 蚊為前 25% 至前 5%)
+            percent = 75 + ((netProfit - 1000) / 400) * 20;
+            comment = `💪 表現優秀！你今日超越咗全港 ${percent.toFixed(0)}% 司機！儲夠彈藥，爽快收工！`;
+            rankBox.style.backgroundColor = "#d4edda"; // 綠色
+            rankBox.style.color = "#155724";
+            rankBox.style.borderColor = "#c3e6cb";
+        } else if (netProfit >= 700) {
+            // 正常勤力司機 (700-1000 蚊為前 50% 至前 25%)
+            percent = 50 + ((netProfit - 700) / 300) * 25;
+            comment = `👍 平穩發揮！你今日超越咗全港 ${percent.toFixed(0)}% 司機！辛加辛苦，付出定有回報！`;
+            rankBox.style.backgroundColor = "#e8f4fd"; // 藍色
+            rankBox.style.color = "#245269";
+            rankBox.style.borderColor = "#bce8f1";
+        } else if (netProfit > 0) {
+            // 勉勉強強單更 (0-700 蚊為前 0% 至前 50%)
+            percent = (netProfit / 700) * 50;
+            comment = `☕ 聽日再戰！你今日超越咗全港 ${percent.toFixed(0)}% 司機！條街靜就早點休息，保重身體！`;
+            rankBox.style.backgroundColor = "#f8d7da"; // 淡紅
+            rankBox.style.color = "#721c24";
+            rankBox.style.borderColor = "#f5c6cb";
+        } else {
+            // 蝕本 / 打和
+            comment = `⛽ 辛苦晒大佬！今日安全收工當贏，返去飲杯茶，聽日一齊爆數！`;
+            rankBox.style.backgroundColor = "#f8d7da";
+            rankBox.style.color = "#721c24";
+            rankBox.style.borderColor = "#f5c6cb";
+        }
+
+        rankBox.innerHTML = comment;
+    }
+</script>
+
+</body>
+</html>
